@@ -1,5 +1,5 @@
-name: 'DeepL Translate Github Action'
-author: 'Estee Tey'
+name: 'DeepL API Translate Github Action'
+author: 'Tyler Haas'
 description: 'Translate any document using DeepL Translate API'
 
 inputs:
@@ -15,6 +15,9 @@ inputs:
   output_file_name_pattern:
     description: "Pattern of the output file name, including the folder name"
     required: true
+  base_ref:
+    description: "Optional git branch to diff the source file against before translating. Defaults to the pull request base branch when available."
+    required: false
   deepl_api_key:
     description: "API Key for DeepL API"
     required: true
@@ -29,14 +32,24 @@ inputs:
     description: "End tag to ignore when translating"
     required: false
     default: <!-- /notranslate -->
+  model_type:
+    description: "Model type to use for translation. Valid values: quality_optimized, prefer_quality_optimized, latency_optimized"
+    required: false
+  timeout:
+    description: "Connection timeout for each HTTP request retry, in milliseconds. If not provided, uses the default value (5000ms)"
+    required: false
 
 runs:
   using: composite
   steps:
   - name: Checkout
-    uses: actions/checkout@v3
+    uses: actions/checkout@v4
+    with:
+      repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+      ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
+      fetch-depth: 0
   - name: Set up node
-    uses: actions/setup-node@v3
+    uses: actions/setup-node@v4
   - name: Run translation script
     shell: bash
     env:
@@ -44,10 +57,13 @@ runs:
       input_file_path: ${{ inputs.input_file_path }}
       output_file_name_prefix: ${{ inputs.output_file_name_prefix }}
       output_file_name_pattern: ${{ inputs.output_file_name_pattern }}
+      base_ref: ${{ inputs.base_ref }}
       deepl_api_key: ${{ inputs.deepl_api_key }}
       ignore_terms: ${{ inputs.ignore_terms }}
       no_translate_start_tag: ${{ inputs.no_translate_start_tag }}
       no_translate_end_tag: ${{ inputs.no_translate_end_tag }}
+      model_type: ${{ inputs.model_type }}
+      timeout: ${{ inputs.timeout }}
     run: |
       cd ${{github.action_path}} && yarn install && yarn start
   - name: remove unused temp file if it exists

@@ -1,6 +1,6 @@
 {
   "name": "deepl-translate-github-action",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "author": "Estee <estee.tsw@gmail.com>",
   "license": "MIT",
   "scripts": {
@@ -10,7 +10,7 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "deepl-node": "^1.14.0"
+    "deepl-node": "^1.22.0"
   },
   "devDependencies": {
     "@types/node": "^22.7.6",
